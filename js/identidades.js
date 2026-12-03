@@ -54,15 +54,16 @@ const Identidades = (function () {
     if (!u.nombre || u.nombre.trim().length < 2 || u.nombre.length > 60) err.push('Nombre de 2 a 60 caracteres.');
     if (ROLES.indexOf(u.rol) < 0) err.push('Rol no válido.');
     if (DEPARTAMENTOS.indexOf(u.departamento) < 0) err.push('Departamento no válido.');
-    if (u.upn && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(u.upn)) err.push('Cuenta Entra ID (correo) no válida.');
+    if (u.upn && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(u.upn) && !/^[0-9a-f-]{32,36}$/i.test(u.upn)) err.push('Cuenta Entra ID no válida (correo o id de 32-36 caracteres hexadecimales).');
     return err;
   }
 
   // Asocia la identidad devuelta por /.auth/me con un usuario interno (sección 10.3)
   function buscarPorPrincipal(usuarios, principal) {
-    if (!principal || !principal.userDetails) return null;
-    const d = String(principal.userDetails).toLowerCase();
-    return usuarios.find(function (u) { return u.upn && u.upn.toLowerCase() === d; }) || null;
+    if (!principal) return null;
+    // Entra ID puede devolver el correo enmascarado; el id de usuario (userId) es estable
+    const claves = [principal.userId, principal.userDetails].filter(Boolean).map(function (x) { return String(x).toLowerCase(); });
+    return usuarios.find(function (u) { return u.upn && claves.indexOf(u.upn.toLowerCase()) >= 0; }) || null;
   }
 
   return { ROLES, DEPARTAMENTOS, OPERACIONES, seed, seedPermisos, validar, buscarPorPrincipal };

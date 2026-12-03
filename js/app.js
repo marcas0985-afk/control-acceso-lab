@@ -80,7 +80,7 @@
       if (principal) {
         const u = Identidades.buscarPorPrincipal(est.usuarios, principal);
         if (u) { if (!est.sesion || est.sesion.usuario !== u.id || est.sesion.via !== 'Entra ID') iniciarSesion(u.id, 'Entra ID'); }
-        else { est.sesion = null; evento('anónimo', 'SESION', 'inicio_sesion', 'DENEGADO', 'R-USR-404: identidad autenticada (' + principal.userDetails + ') sin registro en la plataforma'); }
+        else { if (est.sesion && est.sesion.via === 'Entra ID') est.sesion = null; evento('anónimo', 'SESION', 'inicio_sesion', 'DENEGADO', 'R-USR-404: identidad autenticada (' + principal.userDetails + ') sin registro en la plataforma'); }
       }
       render();
     }).catch(function () { /* sin /.auth (ejecución local): solo sesiones de prueba */ });
@@ -107,10 +107,11 @@
     if (u) {
       s = '<span>' + esc(u.nombre) + ' · <strong>' + esc(u.rol) + '</strong> · ' + esc(est.sesion.via) + (u.estado !== 'activo' ? ' · <em>cuenta deshabilitada</em>' : '') + '</span><button class="btn sec chico" data-act="logout" type="button">Cerrar sesión</button>';
     } else {
-      s = (principal ? '<span>Autenticado como ' + esc(principal.userDetails) + ' (sin registro en la plataforma)</span><a class="btn sec chico" style="text-decoration:none" href="/.auth/logout?post_logout_redirect_uri=/">Salir de Entra ID</a>' :
+      s = (principal ? '<span>Entra ID: <strong>' + esc(principal.userDetails) + '</strong> · id <span class="mono">' + esc(principal.userId) + '</span> (sin registro en la plataforma)</span>' : '') +
         '<select id="sel-login" aria-label="Usuario de prueba">' + opts(est.usuarios.map(function (x) { return [x.id, x.id + ' (' + x.rol + ')']; })) + '</select>' +
         '<button class="btn sec chico" data-act="login" type="button">Entrar (sesión de prueba)</button>' +
-        '<a class="btn chico" style="text-decoration:none" href="/.auth/login/aad?post_login_redirect_uri=/">Entrar con Microsoft Entra ID</a>');
+        (principal ? '<a class="btn chico" style="text-decoration:none" href="/.auth/logout?post_logout_redirect_uri=/">Salir de Entra ID</a>'
+          : '<a class="btn chico" style="text-decoration:none" href="/.auth/login/aad?post_login_redirect_uri=/">Entrar con Microsoft Entra ID</a>');
     }
     $('#sesion').innerHTML = s;
     // Contexto
@@ -179,7 +180,7 @@
           '<label>Nombre (ficticio)<input name="nombre" value="' + esc(e.nombre) + '" maxlength="60"></label>' +
           '<label>Rol<select name="rol">' + opts(Identidades.ROLES, e.rol) + '</select></label>' +
           '<label>Departamento<select name="departamento">' + opts(Identidades.DEPARTAMENTOS, e.departamento) + '</select></label>' +
-          '<label>Cuenta Entra ID (opcional)<input name="upn" value="' + esc(e.upn) + '" maxlength="80"></label>' +
+          '<label>Cuenta Entra ID (correo o id, opcional)<input name="upn" value="' + esc(e.upn) + '" maxlength="80"></label>' +
           '<button class="btn" type="submit">' + (editUsuario ? 'Guardar cambios' : 'Registrar usuario') + '</button>' + (editUsuario ? '<button class="btn sec" data-act="cancelarUsuario" type="button">Cancelar</button>' : '') +
           '</div></form>' + (erroresForm.length ? '<ul class="errores">' + erroresForm.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>' : '') + '</div>';
       }

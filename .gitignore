@@ -1,0 +1,10 @@
+# Secretos y archivos locales: nunca se suben al repositorio
+.env
+.env.*
+*.pem
+*.key
+local.settings.json
+node_modules/
+.azure/
+.vscode/
+*.log

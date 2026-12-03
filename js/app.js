@@ -263,8 +263,8 @@
         h += '<div class="resultado ' + (r.resultado === 'PERMITIDO' ? 'ok' : 'mal') + '"><div class="grande">' + r.resultado + '</div><div>Regla: <strong>' + esc(r.regla) + '</strong></div><div>Motivo: ' + esc(r.motivo) + '</div><div class="mono">' + esc(r.resumen) + '</div></div>';
       }
       h += '</div><div class="tarjeta"><h2>Historial de solicitudes</h2>' + tablaSolicitudes(10) + '</div>';
-      h += '<div class="tarjeta"><h2>Resultados de pruebas (P01–P17)</h2><p class="desc">Cada prueba parte del estado inicial y su decisión queda en la bitácora con la etiqueta [Pxx] (RF11).</p>' +
-        '<button class="btn" data-act="correrPruebas" type="button">Ejecutar pruebas P01–P17</button> ' + (est.pruebas.length ? '<button class="btn sec" data-act="exportPruebas" type="button">Exportar resultados (CSV)</button>' : '') + tablaPruebas() + '</div>';
+      h += '<div class="tarjeta"><h2>Resultados de pruebas (P01–P18)</h2><p class="desc">Cada prueba parte del estado inicial y su decisión queda en la bitácora con la etiqueta [Pxx] (RF11).</p>' +
+        '<button class="btn" data-act="correrPruebas" type="button">Ejecutar pruebas P01–P18</button> ' + (est.pruebas.length ? '<button class="btn sec" data-act="exportPruebas" type="button">Exportar resultados (CSV)</button>' : '') + tablaPruebas() + '</div>';
       return h;
     },
 

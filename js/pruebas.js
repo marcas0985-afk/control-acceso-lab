@@ -1,4 +1,4 @@
-/* pruebas.js - Casos de prueba P01 a P17 (RF11)
+/* pruebas.js - Casos de prueba P01 a P18 (RF11)
    Cada prueba parte del estado inicial limpio (no depende de lo que se haya editado
    en la interfaz) y registra su decisión en la bitácora real con la etiqueta [Pxx]. */
 const Pruebas = (function () {
@@ -26,7 +26,8 @@ const Pruebas = (function () {
     { id: 'P14', objetivo: 'Verificar protección contra escalamiento', config: 'usr_est1 con sesión', accion: 'Asignarse el rol Administrador', esperado: { resultado: 'DENEGADO', regla: 'RBAC-01' }, ...M('usr_est1', 'USUARIOS', 'modificar_usuarios', LV, { vlan: 30, dispositivoConfiable: true }) },
     { id: 'P15', objetivo: 'Verificar denegación por defecto', config: 'usr_prof1 con sesión', accion: 'Consultar EQ-999 (inexistente)', esperado: { resultado: 'DENEGADO', regla: 'R-RES-404' }, ...M('usr_prof1', 'EQ-999', 'consultar_recursos', LV, { vlan: 20, dispositivoConfiable: true }) },
     { id: 'P16', objetivo: 'Prueba negativa de función administrativa', config: 'usr_est1 con sesión', accion: 'Crear un usuario', esperado: { resultado: 'DENEGADO', regla: 'RBAC-01' }, ...M('usr_est1', 'USUARIOS', 'crear_usuarios', LV, { vlan: 30, dispositivoConfiable: true }) },
-    { id: 'P17', objetivo: 'Verificar dispositivo deshabilitado (IoT-3)', config: 'SENS-LAB01 deshabilitado', accion: 'Intentar registrar un evento', esperado: { resultado: 'DENEGADO', regla: 'R-DEV-01' }, tipo: 'disp', dispositivo: 'SENS-LAB01', destino: 'host:BROKER-IOT', puerto: 8883, deshabilitar: 'SENS-LAB01' }
+    { id: 'P17', objetivo: 'Verificar dispositivo deshabilitado (IoT-3)', config: 'SENS-LAB01 deshabilitado', accion: 'Intentar registrar un evento', esperado: { resultado: 'DENEGADO', regla: 'R-DEV-01' }, tipo: 'disp', dispositivo: 'SENS-LAB01', destino: 'host:BROKER-IOT', puerto: 8883, deshabilitar: 'SENS-LAB01' },
+    { id: 'P18', objetivo: 'Verificar que conocer el identificador de un recurso no concede acceso', config: 'usr_est1 con sesión (VLAN 30); SRV-ADMIN es un recurso restringido', accion: 'Consultar SRV-ADMIN escribiendo su identificador directamente', esperado: { resultado: 'DENEGADO', regla: 'ABAC-5' }, ...M('usr_est1', 'SRV-ADMIN', 'consultar_recursos', LV, { vlan: 30, dispositivoConfiable: true }) }
   ];
 
   function ejecutarCaso(c) {
